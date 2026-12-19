@@ -88,6 +88,12 @@ def measure(root, tool, command, env, stage, jobs):
     counts = set()
     cpu, peak = 0.0, 0
     for (checkout, expected), result in zip(jobs, results, strict=True):
+        if (
+            tool == "mbx"
+            and stage.startswith("fresh")
+            and not re.search(r"^mbx\[cache\]", result.stdout, re.M)
+        ):
+            raise RuntimeError(f"no mbx cache summary for {checkout}:\n{result.stdout}")
         passed = re.search(
             r"test result: ok\. ([1-9]\d*) passed; 0 failed", result.stdout
         )
@@ -171,10 +177,20 @@ def compare(args, root):
         invocations[tool] = command, env
     kenv = invocations["kache"][1]
     cargo = invocations["kache"][0][0]
-    for _, env in invocations.values():
+    for tool, (command, env) in invocations.items():
         env["CARGO"] = cargo
         if env["RUSTC"] != kenv["RUSTC"]:
             raise RuntimeError("the two checkouts selected different compilers")
+        if args.cargo_script:
+            # The repository script owns Git provenance and compiler guards.
+            # Let its PATH lookup select the tool while mbx sees the real Cargo.
+            bindir = root / f"bin-{tool}"
+            bindir.mkdir()
+            (bindir / "cargo").symlink_to(command[0])
+            env["PATH"] = f"{bindir}{os.pathsep}{env['PATH']}"
+            if tool == "mbx":
+                env["RUSTC_WRAPPER"] = ""
+            command[0] = f"./{args.cargo_script}"
     for cmd in (
         [args.mbx.resolve(), "--version"],
         ["kache", "--version"],
@@ -270,6 +286,11 @@ def main():
     parser.add_argument("source", help="Rust source path relative to the worktree")
     parser.add_argument("test", help="test function name to rename in successive edits")
     parser.add_argument("--filter", help="optional Cargo test name filter")
+    parser.add_argument(
+        "--cargo-script",
+        type=Path,
+        help="worktree-relative executable that runs cargo from PATH with the supplied arguments",
+    )
     parser.add_argument("--mbx", type=Path, default=Path("target/release/mbx"))
     parser.add_argument("--mbx-first", action="store_true")
     parser.add_argument(
@@ -291,6 +312,10 @@ def main():
     parser.add_argument("--noops", type=int, default=5)
     parser.add_argument("--edits", type=int, default=6)
     args = parser.parse_args()
+    if args.cargo_script and (
+        args.cargo_script.is_absolute() or ".." in args.cargo_script.parts
+    ):
+        parser.error("--cargo-script must be relative to the worktree")
     if min(args.fresh, args.noops, args.edits) < 1:
         parser.error("each phase needs at least one run")
     for name in list(os.environ):
