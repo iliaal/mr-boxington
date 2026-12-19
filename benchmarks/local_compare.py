@@ -39,6 +39,22 @@ def daemon_usage(env):
     return None
 
 
+def allocated_bytes(paths):
+    # A running daemon can rename its temporary state file during a scan.
+    # Discard partial totals and require one complete traversal.
+    for attempt in range(3):
+        scan = subprocess.run(
+            ["du", "-scB1", *paths],
+            env=dict(os.environ, LC_ALL="C"),
+            capture_output=True,
+            text=True,
+        )
+        if not scan.returncode:
+            return int(scan.stdout.splitlines()[-1].split()[0])
+        if attempt == 2 or "No such file or directory" not in scan.stderr:
+            raise RuntimeError(scan.stderr.strip())
+
+
 def measure(root, tool, command, env, checkout, stage, expected):
     usage = root / "usage"
     before = daemon_usage(env) if tool == "kache" else None
@@ -62,7 +78,6 @@ def measure(root, tool, command, env, checkout, stage, expected):
         raise RuntimeError(f"{tool} {stage} expected {expected}:\n{result.stdout}")
     user, system, rss = usage.read_text().split()
     paths = [root / tool, *root.glob(f"{tool}-*/target")]
-    total = subprocess.check_output(["du", "-scB1", *paths], text=True)
     row = {
         "tool": tool,
         "mbx_store_hardlink": env.get("MBX_STORE_HARDLINK") == "1",
@@ -73,7 +88,7 @@ def measure(root, tool, command, env, checkout, stage, expected):
         "rss_kib": int(rss),
         "daemon_cpu_s": daemon_cpu,
         "daemon_rss_kib": after[2] if after else None,
-        "disk_bytes": int(total.splitlines()[-1].split()[0]),
+        "disk_bytes": allocated_bytes(paths),
         "cache": [
             line for line in result.stdout.splitlines() if line.startswith("mbx[cache]")
         ],
