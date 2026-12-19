@@ -1,7 +1,9 @@
 """Compare mbx and Kache on a local Rust library's tests with Linux GNU time.
 
 Each JSON row covers a completed test command. CPU and maximum individual
-process RSS exclude independent services such as Kache's daemon. Disk counts
+process RSS exclude independent services. daemon_cpu_s measures Kache daemon
+CPU during the command, and daemon_rss_kib samples its resident memory after
+the command. Both are null when unavailable. Disk counts
 allocated bytes across the tool's store and all of its targets at that stage.
 """
 
@@ -18,8 +20,28 @@ import time
 from real_world import Runner, git, git_environment, worktree
 
 
+def daemon_usage(env):
+    state = Path(env["KACHE_RUNTIME_DIR"]) / "daemon.state.json"
+    try:
+        pid = int(json.loads(state.read_text())["pid"])
+        process = Path("/proc") / str(pid)
+        wrapper = Path(env["RUSTC_WRAPPER"]).resolve()
+        if (process / "exe").resolve() in (wrapper, wrapper.with_name("kache-engine")):
+            # Fields after comm begin at 3. Match starttime (22) across samples
+            # before differencing utime and stime (14 and 15).
+            fields = (process / "stat").read_text().rsplit(")", 1)[1].split()
+            ticks = int(fields[11]) + int(fields[12])
+            for line in (process / "status").read_text().splitlines():
+                if line.startswith("VmRSS:"):
+                    return (pid, fields[19]), ticks, int(line.split()[1])
+    except (OSError, KeyError, TypeError, ValueError, IndexError):
+        return None
+    return None
+
+
 def measure(root, tool, command, env, checkout, stage, expected):
     usage = root / "usage"
+    before = daemon_usage(env) if tool == "kache" else None
     start = time.monotonic_ns()
     result = subprocess.run(
         ["/usr/bin/time", "-f", "%U %S %M", "-o", usage, *command],
@@ -30,6 +52,10 @@ def measure(root, tool, command, env, checkout, stage, expected):
         text=True,
     )
     elapsed = time.monotonic_ns() - start
+    after = daemon_usage(env) if tool == "kache" else None
+    daemon_cpu = None
+    if before and after and before[0] == after[0]:
+        daemon_cpu = (after[1] - before[1]) / os.sysconf("SC_CLK_TCK")
     passed = re.search(r"test result: ok\. ([1-9]\d*) passed; 0 failed", result.stdout)
     marker = rf"^test (?:\w+::)*{re.escape(expected)} \.\.\. ok$"
     if result.returncode or not passed or not re.search(marker, result.stdout, re.M):
@@ -39,11 +65,14 @@ def measure(root, tool, command, env, checkout, stage, expected):
     total = subprocess.check_output(["du", "-scB1", *paths], text=True)
     row = {
         "tool": tool,
+        "mbx_store_hardlink": env.get("MBX_STORE_HARDLINK") == "1",
         "stage": stage,
         "passed": int(passed[1]),
         "wall_ms": round(elapsed / 1e6, 3),
         "cpu_s": round(float(user) + float(system), 2),
         "rss_kib": int(rss),
+        "daemon_cpu_s": daemon_cpu,
+        "daemon_rss_kib": after[2] if after else None,
         "disk_bytes": int(total.splitlines()[-1].split()[0]),
         "cache": [
             line for line in result.stdout.splitlines() if line.startswith("mbx[cache]")
@@ -84,6 +113,8 @@ def compare(args, root):
         env.pop("CARGO_INCREMENTAL", None)
         env.pop("MBX_STATS_REPORT", None)
         env.update(XDG_CONFIG_HOME=str(root / "config"), MBX_DISPLAY="plain")
+        if tool == "mbx":
+            env["MBX_STORE_HARDLINK"] = "1" if args.store_hardlink else "0"
         if tool == "kache":
             env.update(
                 KACHE_RUNTIME_DIR=str(store),
@@ -115,7 +146,10 @@ def compare(args, root):
         stages.extend(("noop", i + 1) for i in range(args.noops))
         stages.extend(("edit", i + 1) for i in range(args.edits))
         stages.append(("revert", 0))
+        if args.checksum_edit:
+            stages.extend([("checksum_edit", 1), ("checksum_revert", 0)])
         pattern = rf"\bfn {re.escape(args.test)}\("
+        original = None
         for stage, n in stages:
             if stage == "fresh":
                 index = n
@@ -127,20 +161,39 @@ def compare(args, root):
                 if not path.is_relative_to(checkout):
                     raise ValueError("source must be inside the disposable checkout")
                 expected = args.test
-                if stage == "cold":
-                    original = path.read_text()
-                    if len(re.findall(pattern, original)) != 1:
+                if original is None:
+                    original = path.read_bytes()
+                    if len(re.findall(pattern, original.decode())) != 1:
                         raise ValueError(
                             f"expected exactly one fn {expected} in {path}"
                         )
+                if stage in ("cold", "fresh") and path.read_bytes() != original:
+                    raise RuntimeError(f"source differs across checkouts: {path}")
                 if stage == "edit":
                     expected += f"_revision_{n}"
-                    path.write_text(re.sub(pattern, f"fn {expected}(", original))
-                elif stage == "revert":
-                    path.write_text(original)
+                elif stage == "checksum_edit":
+                    expected = ("x" if expected[0] != "x" else "y") + expected[1:]
+                    if re.search(rf"\bfn {re.escape(expected)}\(", original.decode()):
+                        raise ValueError(f"test name already used: {expected}")
+                before = path.stat() if stage.startswith("checksum_") else None
+                if stage.endswith("edit"):
+                    updated = re.sub(pattern, f"fn {expected}(", original.decode())
+                    path.write_bytes(updated.encode())
+                elif stage.endswith("revert"):
+                    path.write_bytes(original)
+                if before is not None:
+                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                    after = path.stat()
+                    if (before.st_size, before.st_mtime_ns) != (
+                        after.st_size,
+                        after.st_mtime_ns,
+                    ):
+                        raise RuntimeError(f"size or mtime changed: {path}")
                 passed = measure(
                     root, tool, *invocations[tool], checkout, f"{stage}{n}", expected
                 )
+                if stage.endswith("revert") and path.read_bytes() != original:
+                    raise RuntimeError(f"revert failed: {path}")
                 if total is not None and passed != total:
                     raise RuntimeError(f"test count changed from {total} to {passed}")
                 total = passed
@@ -158,6 +211,16 @@ def main():
     parser.add_argument("--filter", help="optional Cargo test name filter")
     parser.add_argument("--mbx", type=Path, default=Path("target/release/mbx"))
     parser.add_argument("--mbx-first", action="store_true")
+    parser.add_argument(
+        "--store-hardlink",
+        action="store_true",
+        help="enable MBX_STORE_HARDLINK in the disposable mbx worktrees",
+    )
+    parser.add_argument(
+        "--checksum-edit",
+        action="store_true",
+        help="test same-size edits and reverts with unchanged mtime (requires Cargo checksum freshness)",
+    )
     parser.add_argument("--fresh", type=int, default=3)
     parser.add_argument("--noops", type=int, default=5)
     parser.add_argument("--edits", type=int, default=6)
