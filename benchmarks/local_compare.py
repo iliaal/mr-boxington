@@ -1,6 +1,8 @@
 """Compare mbx and Kache on a local Rust library's tests with Linux GNU time.
 
-Each JSON row covers a completed test command. CPU and maximum individual
+Each JSON row covers a completed test command or a simultaneous batch.
+Batch rows sum CPU and tests passed, and report the largest process RSS
+and elapsed time for the entire batch. CPU and maximum individual
 process RSS exclude independent services. daemon_cpu_s measures Kache daemon
 CPU during the command, and daemon_rss_kib samples its resident memory after
 the command. Both are null when unavailable. Disk counts
@@ -8,6 +10,7 @@ allocated bytes across the tool's store and all of its targets at that stage.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -55,46 +58,75 @@ def allocated_bytes(paths):
             raise RuntimeError(scan.stderr.strip())
 
 
-def measure(root, tool, command, env, checkout, stage, expected):
-    usage = root / "usage"
+def measure(root, tool, command, env, stage, jobs):
+    def usage(checkout):
+        return root / f"{checkout.name}.usage"
+
+    def invoke(job):
+        checkout, _ = job
+        return subprocess.run(
+            ["/usr/bin/time", "-f", "%U %S %M", "-o", usage(checkout), *command],
+            cwd=checkout,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+
     before = daemon_usage(env) if tool == "kache" else None
     start = time.monotonic_ns()
-    result = subprocess.run(
-        ["/usr/bin/time", "-f", "%U %S %M", "-o", usage, *command],
-        cwd=checkout,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
+    if len(jobs) == 1:
+        results = [invoke(jobs[0])]
+    else:
+        with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+            results = list(pool.map(invoke, jobs))
     elapsed = time.monotonic_ns() - start
     after = daemon_usage(env) if tool == "kache" else None
     daemon_cpu = None
     if before and after and before[0] == after[0]:
         daemon_cpu = (after[1] - before[1]) / os.sysconf("SC_CLK_TCK")
-    passed = re.search(r"test result: ok\. ([1-9]\d*) passed; 0 failed", result.stdout)
-    marker = rf"^test (?:\w+::)*{re.escape(expected)} \.\.\. ok$"
-    if result.returncode or not passed or not re.search(marker, result.stdout, re.M):
-        raise RuntimeError(f"{tool} {stage} expected {expected}:\n{result.stdout}")
-    user, system, rss = usage.read_text().split()
+    counts = set()
+    cpu, peak = 0.0, 0
+    for (checkout, expected), result in zip(jobs, results, strict=True):
+        passed = re.search(
+            r"test result: ok\. ([1-9]\d*) passed; 0 failed", result.stdout
+        )
+        marker = rf"^test (?:\w+::)*{re.escape(expected)} \.\.\. ok$"
+        if (
+            result.returncode
+            or not passed
+            or not re.search(marker, result.stdout, re.M)
+        ):
+            raise RuntimeError(f"{tool} {stage} expected {expected}:\n{result.stdout}")
+        counts.add(int(passed[1]))
+        user, system, rss = usage(checkout).read_text().split()
+        cpu += float(user) + float(system)
+        peak = max(peak, int(rss))
+    if len(counts) != 1:
+        raise RuntimeError(f"test counts differed across worktrees: {counts}")
+    count = counts.pop()
     paths = [root / tool, *root.glob(f"{tool}-*/target")]
     row = {
         "tool": tool,
         "mbx_store_hardlink": env.get("MBX_STORE_HARDLINK") == "1",
         "stage": stage,
-        "passed": int(passed[1]),
+        "worktrees": len(jobs),
+        "passed": count * len(jobs),
         "wall_ms": round(elapsed / 1e6, 3),
-        "cpu_s": round(float(user) + float(system), 2),
-        "rss_kib": int(rss),
+        "cpu_s": round(cpu, 2),
+        "rss_kib": peak,
         "daemon_cpu_s": daemon_cpu,
         "daemon_rss_kib": after[2] if after else None,
         "disk_bytes": allocated_bytes(paths),
         "cache": [
-            line for line in result.stdout.splitlines() if line.startswith("mbx[cache]")
+            line
+            for result in results
+            for line in result.stdout.splitlines()
+            if line.startswith("mbx[cache]")
         ],
     }
     print(json.dumps(row), flush=True)
-    return row["passed"]
+    return count
 
 
 def compare(args, root):
@@ -163,52 +195,66 @@ def compare(args, root):
         stages.append(("revert", 0))
         if args.checksum_edit:
             stages.extend([("checksum_edit", 1), ("checksum_revert", 0)])
+        if args.parallel:
+            stages.extend([("parallel_edit", 1), ("parallel_revert", 0)])
         pattern = rf"\bfn {re.escape(args.test)}\("
         original = None
         for stage, n in stages:
             if stage == "fresh":
                 index = n
+            indices = (
+                range(args.fresh + 1) if stage.startswith("parallel_") else [index]
+            )
             for tool in tools:
-                checkout = root / f"{tool}-{index}"
-                if stage == "fresh":
-                    worktree(source, revision, checkout)
-                path = (checkout / args.source).resolve()
-                if not path.is_relative_to(checkout):
-                    raise ValueError("source must be inside the disposable checkout")
-                expected = args.test
-                if original is None:
-                    original = path.read_bytes()
-                    if len(re.findall(pattern, original.decode())) != 1:
+                jobs = []
+                for i in indices:
+                    checkout = root / f"{tool}-{i}"
+                    if stage == "fresh":
+                        worktree(source, revision, checkout)
+                    path = (checkout / args.source).resolve()
+                    if not path.is_relative_to(checkout):
                         raise ValueError(
-                            f"expected exactly one fn {expected} in {path}"
+                            "source must be inside the disposable checkout"
                         )
-                if stage in ("cold", "fresh") and path.read_bytes() != original:
-                    raise RuntimeError(f"source differs across checkouts: {path}")
-                if stage == "edit":
-                    expected += f"_revision_{n}"
-                elif stage == "checksum_edit":
-                    expected = ("x" if expected[0] != "x" else "y") + expected[1:]
-                    if re.search(rf"\bfn {re.escape(expected)}\(", original.decode()):
-                        raise ValueError(f"test name already used: {expected}")
-                before = path.stat() if stage.startswith("checksum_") else None
-                if stage.endswith("edit"):
-                    updated = re.sub(pattern, f"fn {expected}(", original.decode())
-                    path.write_bytes(updated.encode())
-                elif stage.endswith("revert"):
-                    path.write_bytes(original)
-                if before is not None:
-                    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
-                    after = path.stat()
-                    if (before.st_size, before.st_mtime_ns) != (
-                        after.st_size,
-                        after.st_mtime_ns,
-                    ):
-                        raise RuntimeError(f"size or mtime changed: {path}")
-                passed = measure(
-                    root, tool, *invocations[tool], checkout, f"{stage}{n}", expected
-                )
-                if stage.endswith("revert") and path.read_bytes() != original:
-                    raise RuntimeError(f"revert failed: {path}")
+                    expected = args.test
+                    if original is None:
+                        original = path.read_bytes()
+                        if len(re.findall(pattern, original.decode())) != 1:
+                            raise ValueError(
+                                f"expected exactly one fn {expected} in {path}"
+                            )
+                    if stage in ("cold", "fresh") and path.read_bytes() != original:
+                        raise RuntimeError(f"source differs across checkouts: {path}")
+                    if stage == "edit":
+                        expected += f"_revision_{n}"
+                    elif stage == "parallel_edit":
+                        expected += f"_worktree_{i}"
+                    elif stage == "checksum_edit":
+                        expected = ("x" if expected[0] != "x" else "y") + expected[1:]
+                        if re.search(
+                            rf"\bfn {re.escape(expected)}\(", original.decode()
+                        ):
+                            raise ValueError(f"test name already used: {expected}")
+                    before = path.stat() if stage.startswith("checksum_") else None
+                    if stage.endswith("edit"):
+                        updated = re.sub(pattern, f"fn {expected}(", original.decode())
+                        path.write_bytes(updated.encode())
+                    elif stage.endswith("revert"):
+                        path.write_bytes(original)
+                    if before is not None:
+                        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                        after = path.stat()
+                        if (before.st_size, before.st_mtime_ns) != (
+                            after.st_size,
+                            after.st_mtime_ns,
+                        ):
+                            raise RuntimeError(f"size or mtime changed: {path}")
+                    jobs.append((checkout, expected))
+                passed = measure(root, tool, *invocations[tool], f"{stage}{n}", jobs)
+                if stage.endswith("revert"):
+                    for checkout, _ in jobs:
+                        if (checkout / args.source).read_bytes() != original:
+                            raise RuntimeError(f"revert failed in {checkout}")
                 if total is not None and passed != total:
                     raise RuntimeError(f"test count changed from {total} to {passed}")
                 total = passed
@@ -226,6 +272,11 @@ def main():
     parser.add_argument("--filter", help="optional Cargo test name filter")
     parser.add_argument("--mbx", type=Path, default=Path("target/release/mbx"))
     parser.add_argument("--mbx-first", action="store_true")
+    parser.add_argument(
+        "--parallel",
+        action="store_true",
+        help="also test distinct simultaneous edits and reverts in all worktrees",
+    )
     parser.add_argument(
         "--store-hardlink",
         action="store_true",
