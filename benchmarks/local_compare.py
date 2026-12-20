@@ -115,6 +115,7 @@ def measure(root, tool, command, env, stage, jobs):
     row = {
         "tool": tool,
         "mbx_store_hardlink": env.get("MBX_STORE_HARDLINK") == "1",
+        "mbx_baseline_primary_only": env.get("MBX_BASELINE_PRIMARY_ONLY") == "1",
         "stage": stage,
         "worktrees": len(jobs),
         "passed": count * len(jobs),
@@ -168,6 +169,8 @@ def compare(args, root):
         env.update(XDG_CONFIG_HOME=str(root / "config"), MBX_DISPLAY="plain")
         if tool == "mbx":
             env["MBX_STORE_HARDLINK"] = "1" if args.store_hardlink else "0"
+            if args.baseline_primary_only:
+                env["MBX_BASELINE_PRIMARY_ONLY"] = "1"
         if tool == "kache":
             env.update(
                 KACHE_RUNTIME_DIR=str(store),
@@ -302,6 +305,11 @@ def main():
         "--store-hardlink",
         action="store_true",
         help="enable MBX_STORE_HARDLINK in the disposable mbx worktrees",
+    )
+    parser.add_argument(
+        "--baseline-primary-only",
+        action="store_true",
+        help="keep first-build incremental state only for the selected package",
     )
     parser.add_argument(
         "--checksum-edit",
