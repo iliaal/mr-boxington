@@ -1,0 +1,185 @@
+build	package	revision	stage	tool	runs	passed	median_ms	median_cpu_s_including_daemon	median_peak_process_MiB	median_daemon_MiB	median_disk_MiB	hardlinks	primary_only
+580fcce	omp-diff	854bb63152b4	cold	mbx	1	12	7288.756	10.42	325.969		34.121	False	False
+580fcce	omp-diff	854bb63152b4	cold	kache	1	12	16023.262	14.09	322.844	14.812	33.512	False	False
+580fcce	omp-diff	854bb63152b4	fresh	mbx	3	12	622.939	0.61	99.852		52.754	False	False
+580fcce	omp-diff	854bb63152b4	fresh	kache	3	12	3719.574	2.65	99.258	14.648	66.574	False	False
+580fcce	omp-diff	854bb63152b4	noop	mbx	15	12	505.769	0.44	100.004		66.035	False	False
+580fcce	omp-diff	854bb63152b4	noop	kache	15	12	459.427	0.44	99.758	14.645	83.227	False	False
+580fcce	omp-diff	854bb63152b4	edit	mbx	8	12	1121.251	1.375	162.369		73.357	False	False
+580fcce	omp-diff	854bb63152b4	edit	kache	8	12	1148.428	1.425	162.322	14.646	91.088	False	False
+580fcce	omp-diff	854bb63152b4	revert	mbx	1	12	452.922	0.46	99.863		73.957	False	False
+580fcce	omp-diff	854bb63152b4	revert	kache	1	12	840.377	1.01	162.844	14.648	91.09	False	False
+580fcce	omp-diff	854bb63152b4	checksum_edit	mbx	1	12	1382.356	1.46	163.801		73.414	False	False
+580fcce	omp-diff	854bb63152b4	checksum_edit	kache	1	12	1193.777	1.22	162.0	14.648	91.109	False	False
+580fcce	omp-diff	854bb63152b4	checksum_revert	mbx	1	12	643.681	0.64	100.18		73.984	False	False
+580fcce	omp-diff	854bb63152b4	checksum_revert	kache	1	12	1124.668	1.44	162.867	14.648	91.102	False	False
+580fcce	omp-diff	854bb63152b4	parallel_edit	mbx	1	48	2490.135	7.58	179.562		95.832	False	False
+580fcce	omp-diff	854bb63152b4	parallel_edit	kache	1	48	3529.333	10.31	181.543	14.648	114.418	False	False
+580fcce	omp-diff	854bb63152b4	parallel_revert	mbx	1	48	1511.303	2.15	99.977		90.355	False	False
+580fcce	omp-diff	854bb63152b4	parallel_revert	kache	1	48	2132.552	5.8	163.668	14.691	114.094	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	cold	mbx	1	75	31242.418	59.98	507.484		362.832	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	cold	kache	1	75	34798.546	63.33	526.953	14.797	264.656	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	fresh	mbx	3	75	986.602	0.84	48.633		608.324	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	fresh	kache	3	75	1201.197	1.4	47.953	15.188	594.684	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	noop	mbx	15	75	364.105	0.36	48.711		743.043	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	noop	kache	15	75	333.817	0.35	48.543	15.188	759.812	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	edit	mbx	8	75	7800.117	5.995	407.029		816.359	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	edit	kache	8	75	9127.35	6.165	407.971	6.555	833.598	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	revert	mbx	1	75	1068.966	0.58	48.219		816.398	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	revert	kache	1	75	1364.457	0.65	47.98	6.617	759.914	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	parallel_edit	mbx	1	300	29995.946	60.48	513.098		987.367	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	parallel_edit	kache	1	300	49413.296	100.5	499.68	5.883	1058.73	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	parallel_revert	mbx	1	300	2168.556	2.19	48.48		963.84	False	False
+580fcce	codesage-protocol	0a20a2eb1a56	parallel_revert	kache	1	300	3541.113	2.51	48.191	6.266	760.07	False	False
+580fcce	private rust repo	withheld	cold	mbx	1	1	594352.725	609.28	3399.031		2535.703	False	False
+580fcce	private rust repo	withheld	cold	kache	1	1	727605.245	742.24	3472.059	9.621	1096.805	False	False
+580fcce	private rust repo	withheld	fresh	mbx	3	1	5627.656	2.84	29.703		3617.863	False	False
+580fcce	private rust repo	withheld	fresh	kache	3	1	5598.387	4.55	35.121	11.609	2669.062	False	False
+580fcce	private rust repo	withheld	noop	mbx	15	1	231.189	0.12	29.938		4380.371	False	False
+580fcce	private rust repo	withheld	noop	kache	15	1	244.222	0.12	29.289	11.523	3455.094	False	False
+580fcce	private rust repo	withheld	edit	mbx	8	1	2963.729	2.66	655.645		4386.469	False	False
+580fcce	private rust repo	withheld	edit	kache	8	1	3272.606	2.75	686.352	11.412	3461.166	False	False
+580fcce	private rust repo	withheld	revert	mbx	1	1	1100.825	0.55	29.949		4386.516	False	False
+580fcce	private rust repo	withheld	revert	kache	1	1	809.879	0.62	28.871	11.277	3544.641	False	False
+580fcce	private rust repo	withheld	parallel_edit	mbx	1	4	10786.212	18.79	658.938		4488.219	False	False
+580fcce	private rust repo	withheld	parallel_edit	kache	1	4	11033.752	18.36	687.031	11.289	3479.57	False	False
+580fcce	private rust repo	withheld	parallel_revert	mbx	1	4	2696.672	2.18	29.707		4398.613	False	False
+580fcce	private rust repo	withheld	parallel_revert	kache	1	4	1929.729	1.46	29.312	11.289	3455.203	False	False
+8b2695a	omp-diff	854bb63152b4	cold	mbx	1	12	12244.112	13.31	321.113		34.113	False	False
+8b2695a	omp-diff	854bb63152b4	cold	kache	1	12	22836.859	16.7	322.816	14.484	33.512	False	False
+8b2695a	omp-diff	854bb63152b4	fresh	mbx	3	12	771.09	0.7	99.84		52.77	False	False
+8b2695a	omp-diff	854bb63152b4	fresh	kache	3	12	2821.069	2.26	99.219	14.555	62.672	False	False
+8b2695a	omp-diff	854bb63152b4	noop	mbx	15	12	472.907	0.44	99.695		66.016	False	False
+8b2695a	omp-diff	854bb63152b4	noop	kache	15	12	477.188	0.45	99.629	14.535	85.301	False	False
+8b2695a	omp-diff	854bb63152b4	edit	mbx	8	12	1625.549	1.55	163.338		73.348	False	False
+8b2695a	omp-diff	854bb63152b4	edit	kache	8	12	1610.505	1.505	163.73	13.652	93.145	False	False
+8b2695a	omp-diff	854bb63152b4	revert	mbx	1	12	945.589	0.65	99.309		73.938	False	False
+8b2695a	omp-diff	854bb63152b4	revert	kache	1	12	2095.15	1.77	165.922	13.652	93.156	False	False
+8b2695a	omp-diff	854bb63152b4	checksum_edit	mbx	1	12	1370.272	1.57	167.656		73.395	False	False
+8b2695a	omp-diff	854bb63152b4	checksum_edit	kache	1	12	2457.75	2.27	162.059	13.652	93.168	False	False
+8b2695a	omp-diff	854bb63152b4	checksum_revert	mbx	1	12	883.877	0.55	99.887		73.965	False	False
+8b2695a	omp-diff	854bb63152b4	checksum_revert	kache	1	12	1615.135	1.51	161.078	13.652	93.168	False	False
+8b2695a	omp-diff	854bb63152b4	parallel_edit	mbx	1	48	3801.161	8.84	185.621		95.824	False	False
+8b2695a	omp-diff	854bb63152b4	parallel_edit	kache	1	48	6219.842	12.89	188.719	13.648	116.512	False	False
+8b2695a	omp-diff	854bb63152b4	parallel_revert	mbx	1	48	2029.821	2.47	99.555		90.379	False	False
+8b2695a	omp-diff	854bb63152b4	parallel_revert	kache	1	48	2964.08	6.1	168.426	13.68	116.168	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	cold	mbx	1	75	34399.867	64.02	514.461		362.992	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	cold	kache	1	75	32419.924	58.6	504.895	15.07	264.566	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	fresh	mbx	3	75	873.608	0.81	48.285		608.453	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	fresh	kache	3	75	1740.91	1.47	47.93	15.469	594.566	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	noop	mbx	15	75	432.862	0.41	48.594		743.121	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	noop	kache	15	75	432.214	0.36	48.266	15.469	759.832	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	edit	mbx	8	75	5290.653	5.395	410.939		816.375	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	edit	kache	8	75	4762.815	5.21	408.6	13.914	833.562	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	revert	mbx	1	75	601.409	0.56	48.215		816.414	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	revert	kache	1	75	595.888	0.47	47.988	13.867	759.883	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	parallel_edit	mbx	1	300	18703.666	53.74	507.762		987.359	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	parallel_edit	kache	1	300	19030.116	84.68	519.059	13.895	1058.656	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	parallel_revert	mbx	1	300	1392.894	1.99	48.203		963.828	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	parallel_revert	kache	1	300	1108.418	2.09	47.922	13.598	760.008	False	False
+8b2695a	private rust repo	withheld	cold	mbx	1	1	211924.49	493.69	3677.641		1623.402	False	True
+8b2695a	private rust repo	withheld	cold	kache	1	1	289855.725	635.12	3677.77	13.953	1097.059	False	False
+8b2695a	private rust repo	withheld	fresh	mbx	3	1	4293.822	3.6	29.406		2697.605	False	True
+8b2695a	private rust repo	withheld	fresh	kache	3	1	2561.439	3.33	35.793	14.867	2668.492	False	False
+8b2695a	private rust repo	withheld	noop	mbx	15	1	163.907	0.13	29.594		3452.672	False	True
+8b2695a	private rust repo	withheld	noop	kache	15	1	140.759	0.12	29.074	14.844	3455.84	False	False
+8b2695a	private rust repo	withheld	edit	mbx	8	1	1518.081	2.7	684.449		3458.799	False	True
+8b2695a	private rust repo	withheld	edit	kache	8	1	1521.089	2.715	684.117	14.863	3461.891	False	False
+8b2695a	private rust repo	withheld	revert	mbx	1	1	523.539	0.49	29.301		3458.875	False	True
+8b2695a	private rust repo	withheld	revert	kache	1	1	648.965	0.5	28.434	14.863	3455.863	False	False
+8b2695a	private rust repo	withheld	parallel_edit	mbx	1	4	4022.221	15.37	705.281		3560.535	False	True
+8b2695a	private rust repo	withheld	parallel_edit	kache	1	4	4369.44	18.42	685.957	14.871	3480.34	False	False
+8b2695a	private rust repo	withheld	parallel_revert	mbx	1	4	924.147	1.91	29.176		3470.988	False	True
+8b2695a	private rust repo	withheld	parallel_revert	kache	1	4	563.932	1.86	28.723	14.891	3455.941	False	False
+8b2695a	omp-diff	854bb63152b4	cold	mbx	1	12	7447.73	11.02	323.398		21.746	True	False
+8b2695a	omp-diff	854bb63152b4	cold	kache	1	12	12589.65	13.36	322.047	14.438	33.52	False	False
+8b2695a	omp-diff	854bb63152b4	fresh	mbx	3	12	710.062	0.7	99.992		38.977	True	False
+8b2695a	omp-diff	854bb63152b4	fresh	kache	3	12	2894.515	2.41	99.371	14.457	68.84	False	False
+8b2695a	omp-diff	854bb63152b4	noop	mbx	15	12	529.437	0.52	99.961		47.613	True	False
+8b2695a	omp-diff	854bb63152b4	noop	kache	15	12	466.415	0.45	99.738	14.5	85.496	False	False
+8b2695a	omp-diff	854bb63152b4	edit	mbx	8	12	1306.707	1.545	163.01		54.938	True	False
+8b2695a	omp-diff	854bb63152b4	edit	kache	8	12	1224.99	1.505	161.785	14.5	93.354	False	False
+8b2695a	omp-diff	854bb63152b4	revert	mbx	1	12	614.466	0.59	99.543		55.535	True	False
+8b2695a	omp-diff	854bb63152b4	revert	kache	1	12	1329.102	1.59	165.738	14.5	93.363	False	False
+8b2695a	omp-diff	854bb63152b4	checksum_edit	mbx	1	12	1226.034	1.48	163.281		54.984	True	False
+8b2695a	omp-diff	854bb63152b4	checksum_edit	kache	1	12	1857.831	2.06	161.895	14.5	93.375	False	False
+8b2695a	omp-diff	854bb63152b4	checksum_revert	mbx	1	12	646.634	0.53	99.637		55.562	True	False
+8b2695a	omp-diff	854bb63152b4	checksum_revert	kache	1	12	1318.43	1.51	163.559	14.5	93.375	False	False
+8b2695a	omp-diff	854bb63152b4	parallel_edit	mbx	1	48	5042.889	10.2	184.203		77.434	True	False
+8b2695a	omp-diff	854bb63152b4	parallel_edit	kache	1	48	6645.393	13.74	181.363	14.457	116.711	False	False
+8b2695a	omp-diff	854bb63152b4	parallel_revert	mbx	1	48	1589.815	2.37	99.641		71.984	True	False
+8b2695a	omp-diff	854bb63152b4	parallel_revert	kache	1	48	2593.676	6.0	163.438	12.918	116.371	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	cold	mbx	1	75	36331.493	55.51	530.699		260.812	True	False
+8b2695a	codesage-protocol	0a20a2eb1a56	cold	kache	1	75	36341.101	57.55	519.145	14.66	264.602	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	fresh	mbx	3	75	630.096	0.53	48.305		310.965	True	False
+8b2695a	codesage-protocol	0a20a2eb1a56	fresh	kache	3	75	1178.41	1.11	47.844	15.043	594.527	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	noop	mbx	15	75	323.831	0.36	48.707		336.062	True	False
+8b2695a	codesage-protocol	0a20a2eb1a56	noop	kache	15	75	298.782	0.33	48.348	15.043	759.492	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	edit	mbx	8	75	4458.832	5.04	411.6		409.324	True	False
+8b2695a	codesage-protocol	0a20a2eb1a56	edit	kache	8	75	4534.803	5.12	410.578	13.352	833.547	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	revert	mbx	1	75	464.509	0.48	48.938		409.363	True	False
+8b2695a	codesage-protocol	0a20a2eb1a56	revert	kache	1	75	647.654	0.49	47.871	13.027	759.867	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	parallel_edit	mbx	1	300	15772.51	48.47	515.613		580.293	True	False
+8b2695a	codesage-protocol	0a20a2eb1a56	parallel_edit	kache	1	300	17782.343	83.08	511.0	12.855	1058.66	False	False
+8b2695a	codesage-protocol	0a20a2eb1a56	parallel_revert	mbx	1	300	958.321	1.86	48.527		556.793	True	False
+8b2695a	codesage-protocol	0a20a2eb1a56	parallel_revert	kache	1	300	1063.863	1.93	48.375	12.844	759.996	False	False
+8b2695a	private rust repo	withheld	cold	mbx	1	1	223998.327	511.29	3582.402		1007.395	True	True
+8b2695a	private rust repo	withheld	cold	kache	1	1	315753.254	655.94	3573.484	10.371	1096.598	False	False
+8b2695a	private rust repo	withheld	fresh	mbx	3	1	3130.754	2.76	29.605		2055.84	True	True
+8b2695a	private rust repo	withheld	fresh	kache	3	1	3810.358	3.92	35.766	11.207	2668.25	False	False
+8b2695a	private rust repo	withheld	noop	mbx	15	1	165.485	0.14	29.902		2580.168	True	True
+8b2695a	private rust repo	withheld	noop	kache	15	1	136.403	0.12	29.375	11.348	3455.141	False	False
+8b2695a	private rust repo	withheld	edit	mbx	8	1	2036.872	3.06	683.943		2586.258	True	True
+8b2695a	private rust repo	withheld	edit	kache	8	1	1852.648	3.025	685.061	11.396	3461.193	False	False
+8b2695a	private rust repo	withheld	revert	mbx	1	1	834.153	0.56	29.723		2586.309	True	True
+8b2695a	private rust repo	withheld	revert	kache	1	1	615.773	0.42	29.691	11.324	3455.16	False	False
+8b2695a	private rust repo	withheld	parallel_edit	mbx	1	4	4293.44	16.39	683.875		2687.961	True	True
+8b2695a	private rust repo	withheld	parallel_edit	kache	1	4	4584.573	18.69	685.059	11.285	3479.598	False	False
+8b2695a	private rust repo	withheld	parallel_revert	mbx	1	4	1155.392	1.67	29.879		2598.387	True	True
+8b2695a	private rust repo	withheld	parallel_revert	kache	1	4	745.025	1.79	29.305	11.289	3455.227	False	False
+fe8066d	omp-diff	854bb63152b4	cold	mbx	1	12	10159.431	11.54	321.199		21.754	True	False
+fe8066d	omp-diff	854bb63152b4	cold	kache	1	12	9176.076	12.3	325.84	14.516	33.512	False	False
+fe8066d	omp-diff	854bb63152b4	fresh	mbx	3	12	764.082	0.78	100.0		38.973	True	False
+fe8066d	omp-diff	854bb63152b4	fresh	kache	3	12	2788.329	2.39	99.297	14.586	66.637	False	False
+fe8066d	omp-diff	854bb63152b4	noop	mbx	15	12	471.163	0.45	99.926		47.598	True	False
+fe8066d	omp-diff	854bb63152b4	noop	kache	15	12	474.977	0.46	99.512	14.586	79.172	False	False
+fe8066d	omp-diff	854bb63152b4	edit	mbx	8	12	1388.026	1.685	162.693		54.938	True	False
+fe8066d	omp-diff	854bb63152b4	edit	kache	8	12	1380.21	1.645	162.324	14.547	91.156	False	False
+fe8066d	omp-diff	854bb63152b4	revert	mbx	1	12	727.006	0.7	99.355		55.531	True	False
+fe8066d	omp-diff	854bb63152b4	revert	kache	1	12	1468.114	1.68	160.859	14.547	91.16	False	False
+fe8066d	omp-diff	854bb63152b4	checksum_edit	mbx	1	12	1411.453	1.63	162.355		54.988	True	False
+fe8066d	omp-diff	854bb63152b4	checksum_edit	kache	1	12	2829.543	2.49	161.648	14.547	91.172	False	False
+fe8066d	omp-diff	854bb63152b4	checksum_revert	mbx	1	12	403.607	0.42	99.711		55.559	True	False
+fe8066d	omp-diff	854bb63152b4	checksum_revert	kache	1	12	1060.387	1.25	162.309	14.547	91.18	False	False
+fe8066d	omp-diff	854bb63152b4	parallel_edit	mbx	1	48	3138.742	8.79	182.102		77.426	True	False
+fe8066d	omp-diff	854bb63152b4	parallel_edit	kache	1	48	4885.852	12.72	183.176	14.371	114.5	False	False
+fe8066d	omp-diff	854bb63152b4	parallel_revert	mbx	1	48	1494.871	2.31	99.543		71.945	True	False
+fe8066d	omp-diff	854bb63152b4	parallel_revert	kache	1	48	2523.336	6.45	163.219	14.43	114.168	False	False
+fe8066d	codesage-protocol	0a20a2eb1a56	cold	mbx	1	75	28339.33	55.49	511.758		260.734	True	False
+fe8066d	codesage-protocol	0a20a2eb1a56	cold	kache	1	75	27136.757	56.21	511.883	14.949	264.598	False	False
+fe8066d	codesage-protocol	0a20a2eb1a56	fresh	mbx	3	75	539.662	0.55	48.52		310.871	True	False
+fe8066d	codesage-protocol	0a20a2eb1a56	fresh	kache	3	75	1066.224	1.31	48.023	15.344	594.527	False	False
+fe8066d	codesage-protocol	0a20a2eb1a56	noop	mbx	15	75	288.9	0.33	48.719		336.035	True	False
+fe8066d	codesage-protocol	0a20a2eb1a56	noop	kache	15	75	269.155	0.32	48.258	15.344	759.492	False	False
+fe8066d	codesage-protocol	0a20a2eb1a56	edit	mbx	8	75	1903.099	2.295	413.176		409.371	True	False
+fe8066d	codesage-protocol	0a20a2eb1a56	edit	kache	8	75	1745.45	2.04	410.869	12.895	833.527	False	False
+fe8066d	codesage-protocol	0a20a2eb1a56	revert	mbx	1	75	174.645	0.19	48.148		409.41	True	False
+fe8066d	codesage-protocol	0a20a2eb1a56	revert	kache	1	75	307.0	0.21	48.043	12.895	759.848	False	False
+fe8066d	codesage-protocol	0a20a2eb1a56	parallel_edit	mbx	1	300	15634.957	48.11	512.918		580.367	True	False
+fe8066d	codesage-protocol	0a20a2eb1a56	parallel_edit	kache	1	300	19363.63	85.89	502.594	12.527	1058.641	False	False
+fe8066d	codesage-protocol	0a20a2eb1a56	parallel_revert	mbx	1	300	770.913	1.82	48.867		556.828	True	False
+fe8066d	codesage-protocol	0a20a2eb1a56	parallel_revert	kache	1	300	892.015	1.79	48.082	12.547	759.977	False	False
+fe8066d	private rust repo	withheld	cold	mbx	1	1	119768.597	399.64	3576.547		1007.363	True	True
+fe8066d	private rust repo	withheld	cold	kache	1	1	189036.845	513.51	3676.078	7.531	1096.723	False	False
+fe8066d	private rust repo	withheld	fresh	mbx	3	1	1891.852	1.82	30.098		2055.762	True	True
+fe8066d	private rust repo	withheld	fresh	kache	3	1	1791.258	2.37	35.758	10.262	2668.254	False	False
+fe8066d	private rust repo	withheld	noop	mbx	15	1	218.698	0.18	29.797		2580.102	True	True
+fe8066d	private rust repo	withheld	noop	kache	15	1	164.831	0.14	29.332	10.242	3454.234	False	False
+fe8066d	private rust repo	withheld	edit	mbx	8	1	1433.216	2.595	684.576		2586.232	True	True
+fe8066d	private rust repo	withheld	edit	kache	8	1	1231.457	2.435	684.234	9.289	3460.297	False	False
+fe8066d	private rust repo	withheld	revert	mbx	1	1	438.558	0.39	29.328		2586.281	True	True
+fe8066d	private rust repo	withheld	revert	kache	1	1	396.905	0.27	29.41	9.262	3454.266	False	False
+fe8066d	private rust repo	withheld	parallel_edit	mbx	1	4	4683.832	14.76	686.176		2687.938	True	True
+fe8066d	private rust repo	withheld	parallel_edit	kache	1	4	4130.386	17.29	684.441	9.496	3478.703	False	False
+fe8066d	private rust repo	withheld	parallel_revert	mbx	1	4	663.351	1.31	29.969		2598.363	True	True
+fe8066d	private rust repo	withheld	parallel_revert	kache	1	4	526.691	1.49	29.184	9.527	3455.598	False	False
